@@ -1,0 +1,175 @@
+// ==========================================
+// MASTER RECIPE DATABASE
+// PART 5 — CONNECT ALL RECIPE PARTS
+// ==========================================
+
+// These files contain your manually written recipes:
+//
+// part1.js → recipes 1–100
+// part2.js → recipes 101–200
+// part3.js → recipes 201–210
+// part4.js → recipes 211–220
+
+const allRecipes = [
+  ...(typeof recipesPart1 !== "undefined" ? recipesPart1 : []),
+  ...(typeof recipesPart2 !== "undefined" ? recipesPart2 : []),
+  ...(typeof recipesPart3 !== "undefined" ? recipesPart3 : []),
+  ...(typeof recipesPart4 !== "undefined" ? recipesPart4 : [])
+];
+
+// ==========================================
+// RECIPE SEARCH
+// ==========================================
+
+function searchRecipes(searchText) {
+
+  const text = searchText.toLowerCase().trim();
+
+  if (!text) {
+    return allRecipes;
+  }
+
+  return allRecipes.filter(recipe =>
+    recipe.name.toLowerCase().includes(text) ||
+    recipe.category.toLowerCase().includes(text) ||
+    recipe.ingredients.some(ingredient =>
+      ingredient.toLowerCase().includes(text)
+    )
+  );
+}
+
+
+// ==========================================
+// CATEGORY FILTER
+// ==========================================
+
+function getRecipesByCategory(category) {
+
+  if (!category || category === "All") {
+    return allRecipes;
+  }
+
+  return allRecipes.filter(recipe =>
+    recipe.category.toLowerCase() === category.toLowerCase()
+  );
+}
+
+
+// ==========================================
+// FIND RECIPE BY ID
+// ==========================================
+
+function getRecipeById(id) {
+
+  return allRecipes.find(recipe =>
+    Number(recipe.id) === Number(id)
+  );
+}
+
+
+// ==========================================
+// SERVING CALCULATOR
+// ==========================================
+
+function calculateIngredients(recipe, people) {
+
+  const multiplier = people / recipe.servings;
+
+  return recipe.ingredients.map(ingredient => {
+
+    // Finds the first number in the ingredient.
+    const match = ingredient.match(
+      /^(\d+(?:\.\d+)?)\s*(.*)$/
+    );
+
+    if (!match) {
+      return ingredient;
+    }
+
+    const quantity = parseFloat(match[1]);
+    const item = match[2];
+
+    const newQuantity =
+      Math.round(quantity * multiplier * 100) / 100;
+
+    return `${newQuantity} ${item}`;
+  });
+}
+
+
+// ==========================================
+// GET ALL CATEGORIES
+// ==========================================
+
+function getCategories() {
+
+  return [
+    ...new Set(
+      allRecipes.map(recipe => recipe.category)
+    )
+  ].sort();
+}
+
+
+// ==========================================
+// RANDOM RECIPES
+// ==========================================
+
+function getRandomRecipes(number = 10) {
+
+  const shuffled = [...allRecipes]
+    .sort(() => Math.random() - 0.5);
+
+  return shuffled.slice(0, number);
+}
+
+
+// ==========================================
+// FEATURED RECIPES
+// ==========================================
+
+function getFeaturedRecipes(number = 12) {
+
+  return allRecipes.slice(0, number);
+}
+
+
+// ==========================================
+// RECIPE COUNT
+// ==========================================
+
+function getRecipeCount() {
+
+  return allRecipes.length;
+}
+
+
+// ==========================================
+// GLOBAL ACCESS
+// ==========================================
+
+window.recipeDatabase = {
+
+  recipes: allRecipes,
+
+  search: searchRecipes,
+
+  category: getRecipesByCategory,
+
+  getById: getRecipeById,
+
+  calculateIngredients: calculateIngredients,
+
+  categories: getCategories,
+
+  random: getRandomRecipes,
+
+  featured: getFeaturedRecipes,
+
+  count: getRecipeCount
+
+};
+
+console.log(
+  `Recipe website loaded ${allRecipes.length} recipes.`
+);
